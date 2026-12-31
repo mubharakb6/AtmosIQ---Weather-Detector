@@ -14,3 +14,13 @@ from django.core.wsgi import get_wsgi_application
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'weathersite.settings')
 
 application = get_wsgi_application()
+
+# On Vercel serverless, SQLite lives in ephemeral /tmp — ensure tables exist on cold start.
+if os.environ.get('VERCEL'):
+    try:
+        from django.core.management import call_command
+        call_command('migrate', '--noinput', verbosity=0)
+    except Exception as exc:
+        print(f"Startup migrate skipped/failed: {exc}")
+
+app = application
